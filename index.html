@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Economics Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a2332;
+            --bg-card: #232f3e;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.3);
+            --text-primary: #f4f4f5;
+            --text-secondary: #9ca3af;
+            --correct: #10b981;
+            --incorrect: #ef4444;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at 20% 0%, rgba(0, 212, 170, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent), #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        /* Setup Screen */
+        .setup-screen {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .setup-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .range-inputs {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .range-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .range-group label {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .range-group input {
+            width: 100px;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .range-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .range-separator {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-top: 20px;
+        }
+
+        .start-btn {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--accent), #00b894);
+            border: none;
+            border-radius: 12px;
+            color: var(--bg-primary);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px var(--accent-glow);
+        }
+
+        /* Quiz Screen */
+        .quiz-screen {
+            display: none;
+        }
+
+        .progress-bar {
+            background: var(--bg-secondary);
+            border-radius: 100px;
+            height: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #3b82f6);
+            border-radius: 100px;
+            transition: width 0.5s ease;
+        }
+
+        .question-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .score-display {
+            font-size: 0.9rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .question-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            line-height: 1.7;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: var(--accent);
+            background: rgba(0, 212, 170, 0.05);
+            transform: translateX(5px);
+        }
+
+        .option.disabled {
+            cursor: default;
+        }
+
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover:not(.disabled) .option-letter {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        .option-text {
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+
+        .option.correct {
+            border-color: var(--correct);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .option.correct .option-letter {
+            background: var(--correct);
+            color: white;
+        }
+
+        .option.incorrect {
+            border-color: var(--incorrect);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .option.incorrect .option-letter {
+            background: var(--incorrect);
+            color: white;
+        }
+
+        .feedback {
+            text-align: center;
+            padding: 20px;
+            border-radius: 14px;
+            margin-top: 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: none;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.correct {
+            display: block;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--correct);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .feedback.incorrect {
+            display: block;
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--incorrect);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .next-btn {
+            display: none;
+            width: 100%;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Results Screen */
+        .results-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .results-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 50px 40px;
+            border: 1px solid var(--border);
+        }
+
+        .results-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .results-score {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .results-detail {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            display: inline-block;
+            padding: 16px 40px;
+            background: linear-gradient(135deg, var(--accent), #00b894);
+            border: none;
+            border-radius: 12px;
+            color: var(--bg-primary);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px var(--accent-glow);
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .setup-screen, .question-card, .results-card {
+                padding: 25px;
+            }
+            
+            .range-inputs {
+                flex-direction: column;
+            }
+            
+            .range-separator {
+                transform: rotate(90deg);
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Economics Quiz</h1>
+        <p class="subtitle">Master your macroeconomics concepts</p>
+
+        <!-- Setup Screen -->
+        <div class="setup-screen" id="setupScreen">
+            <h2 class="setup-title">Choose Your Question Range</h2>
+            <div class="range-inputs">
+                <div class="range-group">
+                    <label>From</label>
+                    <input type="number" id="startRange" min="1" max="47" value="1">
+                </div>
+                <span class="range-separator">→</span>
+                <div class="range-group">
+                    <label>To</label>
+                    <input type="number" id="endRange" min="1" max="47" value="47">
+                </div>
+            </div>
+            <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div class="quiz-screen" id="quizScreen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="question-info">
+                <span class="question-number" id="questionNumber">Question 1 of 47</span>
+                <span class="score-display" id="scoreDisplay">Score: 0/0</span>
+            </div>
+            <div class="question-card">
+                <p class="question-text" id="questionText"></p>
+            </div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="feedback" id="feedback"></div>
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="results-screen" id="resultsScreen">
+            <div class="results-card">
+                <div class="results-icon" id="resultsIcon">🎉</div>
+                <h2 class="results-title" id="resultsTitle">Quiz Complete!</h2>
+                <div class="results-score" id="resultsScore">0%</div>
+                <p class="results-detail" id="resultsDetail">You got 0 out of 0 correct</p>
+                <button class="restart-btn" onclick="restartQuiz()">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                text: "The idea that a change in the money supply would affect prices but not real GDP is associated with the:",
+                options: ["monetary equivalence theory", "law of unintended consequences", "classical monetary policy", "GDP impossibility rule"],
+                answer: "C"
+            },
+            {
+                id: 2,
+                text: "Which of these is NOT a method by which the government finances its debt?",
+                options: ["selling government assets", "selling bonds to the Federal Reserve", "selling bonds to the public", "buying bonds from financial markets using money it creates"],
+                answer: "D"
+            },
+            {
+                id: 3,
+                text: "When the Federal Reserve increases excess reserves to reduce interest rates and stimulate spending, it is engaging in:",
+                options: ["tightening monetary policy", "expansionary fiscal policy", "expansionary monetary policy", "contractionary monetary policy"],
+                answer: "C"
+            },
+            {
+                id: 4,
+                text: "The European Central Bank bailed out nearly half of its member countries to prevent the collapse of the euro.",
+                options: ["True", "False"],
+                answer: "A"
+            },
+            {
+                id: 5,
+                text: "Which of these is NOT a leakage that reduces the size of the spending multiplier?",
+                options: ["purchases of imports", "personal income tax", "savings", "personal investment in human capital"],
+                answer: "D"
+            },
+            {
+                id: 6,
+                text: "Contractionary monetary policy shifts the aggregate demand curve leftward.",
+                options: ["True", "False"],
+                answer: "A"
+            },
+            {
+                id: 7,
+                text: "The strategy of raising taxes in expansions and reducing taxes in recessions is most consistent with:",
+                options: ["annually balanced budget", "permanently balanced budget", "cyclically balanced budget", "functionally balanced budget"],
+                answer: "C"
+            },
+            {
+                id: 8,
+                text: "As a measure of inflation, the media gives more attention to the GDP deflator than to the CPI.",
+                options: ["True", "False"],
+                answer: "B"
+            },
+            {
+                id: 9,
+                text: "Spending money to battle flooding on the Mississippi River is not an example of an automatic stabilizer.",
+                options: ["True", "False"],
+                answer: "A"
+            },
+            {
+                id: 10,
+                text: "Near money includes:",
+                options: ["some of M2 and some of M1", "some of M2 but none of M1", "only the obsolete M3 components", "hard assets such as land"],
+                answer: "B"
+            },
+            {
+                id: 11,
+                text: "What is the interest rate for money borrowed to satisfy daily reserve requirements?",
+                options: ["federal funds rate", "discount rate", "prime rate", "subprime rate"],
+                answer: "A"
+            },
+            {
+                id: 12,
+                text: "If the reserve requirement is 20%, the money multiplier is 4.",
+                options: ["True", "False"],
+                answer: "B"
+            },
+            {
+                id: 13,
+                text: "Business cycles are alternating increases and decreases in macroeconomic activity.",
+                options: ["True", "False"],
+                answer: "A"
+            },
+            {
+                id: 14,
+                text: "When a financial institution provides a standardized product such as a mortgage, it is:",
+                options: ["reducing information costs", "reducing transaction costs", "spreading risk", "preventing fraud"],
+                answer: "B"
+            },
+            {
+                id: 15,
+                text: "The implementation lag is:",
+                options: ["usually less than 12 months", "the time it takes policymakers to recognize a problem", "the time it takes fiscal policy to influence the economy", "the shortest lag"],
+                answer: "C"
+            },
+            {
+                id: 16,
+                text: "The Fed's discount rate is now lower than the federal funds rate to increase loans to member banks.",
+                options: ["True", "False"],
+                answer: "B"
+            },
+            {
+                id: 17,
+                text: "If the population growth rate rises faster than real GDP growth, the standard of living will decline.",
+                options: ["True", "False"],
+                answer: "A"
+            },
+            {
+                id: 18,
+                text: "One responsibility of the Federal Reserve is to serve as the banker for the U.S. Treasury.",
+                options: ["True", "False"],
+                answer: "A"
+            },
+            {
+                id: 19,
+                text: "A nominal GDP of $315 billion and an M1 of $15 billion results in a velocity of:",
+                options: ["330", "4,725", "300", "21"],
+                answer: "D"
+            },
+            {
+                id: 20,
+                text: "If the Fed pursues expansionary monetary policy, the dollar is likely to rise against foreign currencies.",
+                options: ["True", "False"],
+                answer: "B"
+            },
+            {
+                id: 21,
+                text: "Financial intermediaries match:",
+                options: ["savers with lenders", "borrowers with savers", "banks with savers", "banks with lenders"],
+                answer: "B"
+            },
+            {
+                id: 22,
+                text: "Short-run growth occurs when an economy makes use of underutilized resources.",
+                options: ["True", "False"],
+                answer: "A"
+            },
+            {
+                id: 23,
+                text: "Which of these is true about business cycles?",
+                options: ["They all have similar length", "Every cycle is unique", "Each recession has the same unemployment impact", "Intensity is constant but duration varies"],
+                answer: "B"
+            },
+            {
+                id: 24,
+                text: "Assume that market interest rates are 6% and the bondholder receives a $60 coupon payment per year on a bond with a face value of $1,000. If market interest rates fall to 4%, the bond price:",
+                options: ["rises to $1,400", "rises to $2,000", "falls to $500", "rises to $1,500"],
+                answer: "D"
+            },
+            {
+                id: 25,
+                text: "In the circular flow diagram, total spending in the product market:",
+                options: ["is greater than income in the resource market", "is less than income in the resource market", "is done by the government", "equals income in the resource market"],
+                answer: "D"
+            },
+            {
+                id: 26,
+                text: "The diagram illustrating how households and businesses interact is called the:",
+                options: ["product-resource diagram", "economic agents graph", "circular flow diagram", "economic interactivity diagram"],
+                answer: "C"
+            },
+            {
+                id: 27,
+                text: "A bank has excess reserves of $4,000 and demand deposits of $40,000; the reserve requirement is 20%. If the requirement increases to 40%, max new loans equal:",
+                options: ["0", "2,000", "2,500", "3,000"],
+                answer: "A"
+            },
+            {
+                id: 28,
+                text: "What function of money is best served by money that can last for hundreds of years?",
+                options: ["medium of exchange", "unit of account", "store of value", "keepsake of assets"],
+                answer: "C"
+            },
+            {
+                id: 29,
+                text: "Based on price changes between two countries, which statement is true?",
+                options: ["Neither country had inflation", "Berryland had more inflation", "They had the same inflation", "Merryland had four times the inflation"],
+                answer: "D"
+            },
+            {
+                id: 30,
+                text: "Following the rule \"2 + inflation + 0.5(inflation gap) + 0.5(output gap)\" means a central bank uses:",
+                options: ["Friedman's rule", "inflation targeting", "fiscal policy", "the Taylor rule"],
+                answer: "D"
+            },
+            {
+                id: 31,
+                text: "Households supply:",
+                options: ["both labor and non-labor resources", "resources and incomes in the same direction", "water, land, entrepreneurial ability, and energy", "income to firms"],
+                answer: "A"
+            },
+            {
+                id: 32,
+                text: "The GDP deflator is the narrowest measure of inflation.",
+                options: ["True", "False"],
+                answer: "B"
+            },
+            {
+                id: 33,
+                text: "If consumption = 20, investment = 65, government = 25, imports = 30, exports = 20, GDP equals:",
+                options: ["160", "100", "110", "200"],
+                answer: "B"
+            },
+            {
+                id: 34,
+                text: "The target federal funds rate is the Fed's primary monetary policy tool.",
+                options: ["True", "False"],
+                answer: "A"
+            },
+            {
+                id: 35,
+                text: "Human capital refers to:",
+                options: ["buildings and equipment", "funds raised by stocks/bonds", "skills and knowledge of workers", "national infrastructure"],
+                answer: "C"
+            },
+            {
+                id: 36,
+                text: "If a $1,000 bond has an 11% coupon and market interest rates drop to 7%, the trading price will drop.",
+                options: ["True", "False"],
+                answer: "B"
+            },
+            {
+                id: 37,
+                text: "Which factor enhances the productivity of all other resources?",
+                options: ["physical capital", "technology", "labor", "natural resources"],
+                answer: "B"
+            },
+            {
+                id: 38,
+                text: "If a country's growth rate is 8%, it takes about 8.75 years for GDP to double.",
+                options: ["True", "False"],
+                answer: "A"
+            },
+            {
+                id: 39,
+                text: "Externally held debt is owed to noncitizens.",
+                options: ["True", "False"],
+                answer: "A"
+            },
+            {
+                id: 40,
+                text: "If output falls 3% and money supply decreases 5%, long-run prices will:",
+                options: ["fall 2%", "rise 2%", "rise 5%", "fall 3%"],
+                answer: "D"
+            },
+            {
+                id: 41,
+                text: "If a perpetuity pays $25 and required yield is 12.5%, the most you'd pay is:",
+                options: ["75", "312.5", "200", "2,000"],
+                answer: "C"
+            },
+            {
+                id: 42,
+                text: "The Laffer curve demonstrates that:",
+                options: ["lowering tax rates can increase tax revenue", "tax revenue is highest at 100% tax rates", "raising tax rates always increases revenue", "raising tax rates always decreases revenue"],
+                answer: "A"
+            },
+            {
+                id: 43,
+                text: "One way to increase aggregate supply is to create regulations with more costs than benefits.",
+                options: ["True", "False"],
+                answer: "B"
+            },
+            {
+                id: 44,
+                text: "To counteract a positive demand shock, the Fed uses:",
+                options: ["contractionary policy reducing output and prices", "contractionary policy reducing output and raising prices", "expansionary policy raising output and prices", "expansionary policy reducing output and raising prices"],
+                answer: "A"
+            },
+            {
+                id: 45,
+                text: "The concept of diminishing returns to capital implies an extra unit of capital is most productive in:",
+                options: ["Canada (100 units/worker)", "Brazil (50)", "Honduras (20)", "equally productive in all"],
+                answer: "C"
+            },
+            {
+                id: 46,
+                text: "If inflation is 2.1% and unemployment is 10%, the Fed is likely to lower interest rates.",
+                options: ["True", "False"],
+                answer: "A"
+            },
+            {
+                id: 47,
+                text: "The costs of inflation are greater when it is unanticipated.",
+                options: ["True", "False"],
+                answer: "A"
+            }
+        ];
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let answered = 0;
+
+        function startQuiz() {
+            const start = parseInt(document.getElementById('startRange').value);
+            const end = parseInt(document.getElementById('endRange').value);
+
+            if (start < 1 || end > 47 || start > end) {
+                alert('Please enter a valid range (1-47)');
+                return;
+            }
+
+            currentQuestions = questions.filter(q => q.id >= start && q.id <= end);
+            currentIndex = 0;
+            score = 0;
+            answered = 0;
+
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'block';
+
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = currentQuestions[currentIndex];
+            const letters = ['A', 'B', 'C', 'D'];
+
+            document.getElementById('questionNumber').textContent = 
+                `Question ${currentIndex + 1} of ${currentQuestions.length} (Q${question.id})`;
+            document.getElementById('scoreDisplay').textContent = 
+                `Score: ${score}/${answered}`;
+            document.getElementById('progressFill').style.width = 
+                `${((currentIndex) / currentQuestions.length) * 100}%`;
+            document.getElementById('questionText').textContent = question.text;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerHTML = `
+                    <span class="option-letter">${letters[index]}</span>
+                    <span class="option-text">${option}</span>
+                `;
+                optionDiv.onclick = () => selectAnswer(letters[index]);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+
+        function selectAnswer(selected) {
+            const question = currentQuestions[currentIndex];
+            const options = document.querySelectorAll('.option');
+            const letters = ['A', 'B', 'C', 'D'];
+            const feedback = document.getElementById('feedback');
+
+            options.forEach(opt => opt.classList.add('disabled'));
+
+            answered++;
+            const correctIndex = letters.indexOf(question.answer);
+            const selectedIndex = letters.indexOf(selected);
+
+            if (selected === question.answer) {
+                score++;
+                options[selectedIndex].classList.add('correct');
+                feedback.className = 'feedback correct';
+                feedback.textContent = '✓ Correct! Great job!';
+            } else {
+                options[selectedIndex].classList.add('incorrect');
+                options[correctIndex].classList.add('correct');
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = `✗ Incorrect. The correct answer is ${question.answer}.`;
+            }
+
+            document.getElementById('scoreDisplay').textContent = `Score: ${score}/${answered}`;
+            document.getElementById('nextBtn').style.display = 'block';
+            document.getElementById('nextBtn').textContent = 
+                currentIndex === currentQuestions.length - 1 ? 'See Results →' : 'Next Question →';
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex >= currentQuestions.length) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'block';
+
+            const percentage = Math.round((score / currentQuestions.length) * 100);
+            
+            document.getElementById('resultsScore').textContent = `${percentage}%`;
+            document.getElementById('resultsDetail').textContent = 
+                `You got ${score} out of ${currentQuestions.length} correct`;
+
+            if (percentage >= 90) {
+                document.getElementById('resultsIcon').textContent = '🏆';
+                document.getElementById('resultsTitle').textContent = 'Outstanding!';
+            } else if (percentage >= 70) {
+                document.getElementById('resultsIcon').textContent = '🎉';
+                document.getElementById('resultsTitle').textContent = 'Great Job!';
+            } else if (percentage >= 50) {
+                document.getElementById('resultsIcon').textContent = '👍';
+                document.getElementById('resultsTitle').textContent = 'Good Effort!';
+            } else {
+                document.getElementById('resultsIcon').textContent = '📚';
+                document.getElementById('resultsTitle').textContent = 'Keep Studying!';
+            }
+        }
+
+        function restartQuiz() {
+            document.getElementById('resultsScreen').style.display = 'none';
+            document.getElementById('setupScreen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+
